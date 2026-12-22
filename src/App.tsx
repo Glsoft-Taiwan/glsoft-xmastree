@@ -7,7 +7,8 @@ import { AppState, AppMode } from './types';
 function App() {
   const [mode, setMode] = useState<AppMode>('FORMED');
   const [showGuide, setShowGuide] = useState(true);
-  const { videoRef, canvasRef, gesture, handPos, results } = useHandTracking(true);
+  const { videoRef, canvasRef, gesture, handPos, results, cameraError } = useHandTracking(true);
+  const toggleMode = () => setMode(m => m === 'FORMED' ? 'CHAOS' : 'FORMED');
   
   // Stats (mock for now, or use drei Stats)
   const [stats, setStats] = useState({ fps: 60, particles: 2500, uptime: 0 });
@@ -46,7 +47,7 @@ function App() {
   };
 
   return (
-    <div className="relative w-full h-screen bg-[#0b3529] overflow-hidden">
+    <div className="relative w-full h-dvh bg-[#0b3529] overflow-hidden">
       {/* Background Video Feed */}
       <div className="absolute inset-0 z-0 opacity-50 pointer-events-none">
         <video 
@@ -71,7 +72,10 @@ function App() {
       </div>
 
       {/* GLSOFT brand overlay */}
-      <div className="absolute top-4 left-1/2 -translate-x-1/2 z-20 pointer-events-none text-center select-none">
+      <div
+        className="absolute left-1/2 -translate-x-1/2 z-20 pointer-events-none text-center select-none"
+        style={{ top: 'calc(1rem + env(safe-area-inset-top))' }}
+      >
         <div className="flex justify-center gap-1.5 mb-2" aria-hidden="true">
           <span className="block w-3 h-3 bg-[#d9534a]" />
           <span className="block w-3 h-3 rounded-full bg-[#f2a7c3]" />
@@ -83,9 +87,36 @@ function App() {
         <div className="text-[#f2c14e] text-sm sm:text-lg font-bold tracking-[0.35em] mt-1" style={{ textShadow: '0 2px 10px rgba(0,0,0,0.55)' }}>GLSOFT™</div>
       </div>
 
+      {/* Camera error / fallback */}
+      {cameraError && (
+        <div
+          role="alert"
+          className="absolute left-1/2 -translate-x-1/2 z-40 w-[calc(100%-2rem)] max-w-xl bg-[#3a1414]/90 border border-[#d9534a]/70 rounded-lg backdrop-blur-md px-4 py-3 text-center text-[#f6ead2] shadow-2xl"
+          style={{ top: 'calc(7.5rem + env(safe-area-inset-top))' }}
+        >
+          <div className="text-sm font-bold text-[#ffb3ab]">攝影機無法使用</div>
+          <div className="text-[11px] uppercase tracking-[0.18em] opacity-90">Camera unavailable</div>
+          <p className="text-xs sm:text-sm mt-2 leading-relaxed">
+            請允許攝影機權限，並用 Safari 或 Chrome 直接開啟（LINE／FB 內建瀏覽器常擋攝影機）。也可以按 NEXT FORM 切換形態。
+            <span className="block opacity-85 mt-1">
+              Please allow camera access and open this page in Safari or Chrome (in-app browsers often block the camera). You can also use the NEXT FORM button.
+            </span>
+          </p>
+        </div>
+      )}
+
+      {/* Mobile NEXT FORM (always visible) */}
+      <button
+        onClick={toggleMode}
+        className="absolute right-4 z-30 md:hidden bg-[#f2c14e] border border-[#f2c14e] text-[#0b3529] font-bold transition-colors px-3 py-2 text-xs tracking-widest uppercase rounded shadow-lg"
+        style={{ bottom: 'calc(1rem + env(safe-area-inset-bottom))' }}
+      >
+        NEXT FORM ⚡
+      </button>
+
       {/* Gesture guide */}
       {showGuide ? (
-        <div className="absolute bottom-16 md:bottom-6 left-1/2 -translate-x-1/2 z-30 w-[calc(100%-2rem)] max-w-xl bg-[#0b3529]/85 border border-[#f2c14e]/50 rounded-lg backdrop-blur-md px-4 py-3 sm:px-5 sm:py-4 text-[#f6ead2] shadow-2xl">
+        <div className="absolute bottom-16 md:bottom-6 left-1/2 -translate-x-1/2 z-30 w-[calc(100%-2rem)] max-w-xl bg-[#0b3529]/85 border border-[#f2c14e]/50 rounded-lg backdrop-blur-md px-4 py-3 sm:px-5 sm:py-4 text-[#f6ead2] shadow-2xl" style={{ marginBottom: 'env(safe-area-inset-bottom)' }}>
           <button
             onClick={() => setShowGuide(false)}
             aria-label="關閉引導 Close guide"
@@ -124,14 +155,18 @@ function App() {
               <div className="text-[10px] sm:text-[11px] opacity-80">Reform the tree</div>
             </div>
           </div>
-          <p className="text-center text-[11px] sm:text-xs opacity-80 mt-3">
+          <p className="text-center text-[11px] sm:text-xs mt-3 text-[#f2c14e]">
+            觸控：滑動旋轉 · 雙指縮放
+            <span className="block opacity-85">Touch: drag to rotate · pinch to zoom</span>
+          </p>
+          <p className="text-center text-[11px] sm:text-xs opacity-80 mt-2">
             沒有攝影機也可按「NEXT FORM」切換 · No camera? Use the NEXT FORM button.
           </p>
         </div>
       ) : (
         <button
           onClick={() => setShowGuide(true)}
-          className="absolute bottom-16 md:bottom-6 left-1/2 -translate-x-1/2 z-30 bg-[#0b3529]/85 border border-[#f2c14e]/60 text-[#f6ead2] hover:bg-[#f2c14e] hover:text-[#0b3529] transition-colors rounded-full px-4 py-2 text-xs sm:text-sm backdrop-blur-md whitespace-nowrap"
+          className="absolute bottom-16 md:bottom-6 left-1/2 -translate-x-1/2 z-30 bg-[#0b3529]/85 border border-[#f2c14e]/60 text-[#f6ead2] hover:bg-[#f2c14e] hover:text-[#0b3529] transition-colors rounded-full px-4 py-2 text-xs sm:text-sm backdrop-blur-md whitespace-nowrap" style={{ marginBottom: 'env(safe-area-inset-bottom)' }}
         >
           ✋ 手勢引導 · Gesture Guide
         </button>
@@ -140,7 +175,7 @@ function App() {
       {/* HUD */}
       <ControlPanel 
         state={appState} 
-        onToggleMode={() => setMode(m => m === 'FORMED' ? 'CHAOS' : 'FORMED')} 
+        onToggleMode={toggleMode} 
       />
     </div>
   );

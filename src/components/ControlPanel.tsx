@@ -14,7 +14,8 @@ export const ControlPanel = ({ state, onToggleMode }: ControlPanelProps) => {
     <div className="absolute inset-0 pointer-events-none p-4 sm:p-5 md:p-6 text-[#f2c14e] font-mono tracking-wider z-10">
       <button
         onClick={() => setMobileOpen(v => !v)}
-        className="fixed bottom-4 left-4 pointer-events-auto md:hidden bg-[#0b3529]/85 border border-[#f2c14e] text-[#f2c14e] hover:bg-[#f2c14e] hover:text-black transition-colors px-3 py-2 text-xs tracking-widest uppercase rounded"
+        className="fixed left-4 pointer-events-auto md:hidden bg-[#0b3529]/85 border border-[#f2c14e] text-[#f2c14e] hover:bg-[#f2c14e] hover:text-black transition-colors px-3 py-2 text-xs tracking-widest uppercase rounded"
+        style={{ bottom: 'calc(1rem + env(safe-area-inset-bottom))' }}
       >
         {mobileOpen ? 'Hide HUD' : 'Show HUD'}
       </button>
